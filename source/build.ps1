@@ -1,0 +1,2 @@
+$d="C:\Windows\Microsoft.NET\Framework64\v4.0.30319"
+& "$d\csc.exe" /nologo /codepage:65001 /target:winexe /out:Card.exe /win32icon:Card.ico /resource:sample.txt /resource:layout.xml /resource:heading.xml /resource:settings.xml /resource:footer.xml /resource:head.xml /resource:repeat.xml /resource:score.xml /resource:styles.xml /resource:theme1.xml /resource:notes.txt /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /r:System.Web.Extensions.dll *.cs
