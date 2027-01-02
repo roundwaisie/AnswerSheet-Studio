@@ -13,16 +13,23 @@
 
 详细操作请查看右上角「使用教程」或 [说明文件](说明.txt)。
 
+## v2.1 对照排版
+
+- 按 F4 打开参考资料，分别拖入试卷和答案（PDF、PNG、JPG 或 BMP）。Alt + 1 / 2 切换资料，Alt + 左右方向键翻页，Ctrl 加滚轮缩放。
+- 按 F2 编辑分格，参考资料会自动悬浮，编辑结束后恢复停靠。Ctrl + Enter 应用，Ctrl + Shift + Enter 应用并继续。
+- 表格显示实际排版高度。拖动预览中的下边线后，该行固定，其余弹性行同步刷新。悬停可查看设置值。
+- 方案会记录参考文件的本地路径和阅读位置。分享 JSON 前可右键文件名移除资料，导出 Word 不包含参考资料。
+
 ## 从源码构建
 
-在安装了 .NET Framework 4.x 的 64 位 Windows 上，从仓库根目录运行 PowerShell 命令。
+在安装了 .NET Framework 4.8 的 64 位 Windows 10 或 11 上，从仓库根目录运行 PowerShell 命令。
 
 ```powershell
 Set-Location source
 .\build.ps1
 ```
 
-生成的 `source/Card.exe` 可单独运行。请保留源码目录内的 XML、TXT 和 ICO 文件，构建时会嵌入所需资源。
+生成的 `答题卡工坊-v2.1.exe` 可单独运行。请保留源码目录内的 XML、TXT 和 ICO 文件，构建时会嵌入所需资源。
 
 ## 许可
 
