@@ -22,7 +22,7 @@ static class Counts {
   return sizes.ToArray();
  }
  public static Book Make(Book source,int[] sizes,int height,bool keep){
-  var next=new Book{Title=source.Title,Notes=source.Notes,A3=source.A3,Cover=source.Cover,Fill=source.Fill,Target=source.Target};
+  var next=new Book{References=source.References,Title=source.Title,Notes=source.Notes,A3=source.A3,Cover=source.Cover,Fill=source.Fill,Target=source.Target};
   var old=new Dictionary<string,List<Row>>();
   if(keep)foreach(var row in source.Rows){
    var key=Regex.Match(row.No??"",@"^\d+\.\d+").Value;

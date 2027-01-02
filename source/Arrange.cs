@@ -72,10 +72,7 @@ partial class Desk{
  }
  void OpenGroup(int focus){
   if(Id<0||Id>=rows.Count||!rows[Id].No.Contains("|"))throw new Exception("请先组合两问或三问，再双击该行的分格标签。");
-  int i=Id;
-  using(var dialog=new GroupEditor(rows[i],focus)){
-   if(dialog.ShowDialog(this)==DialogResult.OK)CommitRows(i,1,new List<Row>{dialog.Value});
-  }
+  EditSequence(focus);
  }
  void BrushMenu(){
   if(brush!=null){StopBrush();return;}
@@ -148,7 +145,11 @@ partial class Desk{
  void Guide(Graphics d){
   if(drag==null||!hits.ContainsKey(drag))return;
   var rect=hits[drag];var state=d.Save();d.ResetTransform();
-  using(var pen=new Pen(teal,3))d.DrawLine(pen,rect.Left,baseY+desired*zoom,rect.Right,baseY+desired*zoom);
+  float bottom=baseY+desired*zoom;
+  using(var pen=new Pen(teal,2))d.DrawRectangle(pen,rect.Left,baseY,rect.Width,desired*zoom);
+  var at=canvas.PointToClient(Cursor.Position);
+  var label=new Rectangle(Math.Max(0,Math.Min(canvas.Width-85,at.X+12)),Math.Max(0,Math.Min(canvas.Height-28,(int)bottom-30)),82,26);
+  Theme.Box(d,label,teal,6);Theme.Center(d,desired.ToString("F1")+" mm",Font,Color.White,label);
   d.Restore(state);
  }
 }

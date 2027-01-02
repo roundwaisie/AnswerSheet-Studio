@@ -56,7 +56,7 @@ partial class Desk{
    d.DrawIcon(Theme.AppIcon,new Rectangle(2,4,32,32));
    using(var f=new Font(Font.FontFamily,13,FontStyle.Bold))Theme.Center(d,"答题卡工坊",f,Color.White,new Rectangle(40,0,102,40));
    Theme.Box(d,new Rectangle(148,9,39,22),Color.FromArgb(35,75,86),6);
-   using(var f=new Font("Segoe UI",9,FontStyle.Bold))Theme.Center(d,"2.0",f,Color.FromArgb(137,232,212),new Rectangle(148,9,39,22));
+   using(var f=new Font("Segoe UI",9,FontStyle.Bold))Theme.Center(d,"2.1",f,Color.FromArgb(137,232,212),new Rectangle(148,9,39,22));
   };bar.Controls.Add(logo);
  }
  void FinishTop(FlowLayoutPanel bar){

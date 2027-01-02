@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 using System.Linq;
@@ -7,7 +7,7 @@ using System.Collections.Generic;
 sealed class GridSurface:Panel {
  public GridSurface(){DoubleBuffered=true;ResizeRedraw=true;TabStop=true;}
 }
-sealed class GridEditor:Form {
+sealed class GridEditor:ApplyDialog {
  internal CellLayout layout;
 
  readonly GridSurface pad=new GridSurface();
@@ -50,7 +50,7 @@ sealed class GridEditor:Form {
    default:return "";
   }
  }
- public GridEditor(Row row){Icon=Theme.AppIcon;
+ public GridEditor(Row row,int shown=0){Icon=Theme.AppIcon;
 
   layout=CellLayout.From(row).Copy();
   Text="编辑分格　·　"+row.No;Font=new Font("Microsoft YaHei UI",9.5f);ForeColor=ink;BackColor=Color.White;
@@ -67,7 +67,7 @@ sealed class GridEditor:Form {
   ActionButton("拆分所选",461,9,89,Split);
   ActionButton("合并选区",558,9,89,Merge);
   ActionButton("撤销",655,9,66,Undo);
-  Note("高度 mm",749,12,78);Num(height,830,13,10,225,Math.Max(10,Math.Min(row.Height,225)),93);
+  Note("高度 mm",749,12,78);Num(height,830,13,10,225,Math.Max(10,Math.Min(shown>0?shown:row.Height,225)),93);
   pad.SetBounds(186,57,737,272);pad.BackColor=Color.FromArgb(241,246,247);Controls.Add(pad);
   pad.Paint+=Draw;pad.MouseDown+=Down;pad.MouseMove+=MovePointer;pad.MouseUp+=Up;
   pad.MouseDoubleClick+=(s,e)=>{if(selected.Count==1){label.Focus();label.SelectAll();}};
@@ -93,12 +93,12 @@ sealed class GridEditor:Form {
   quick.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Enter){e.SuppressKeyPress=true;Run(()=>ApplyText(quick.Text));}};
   Note("A-F 自动排六格　·　用 | 分列、/ 换行，例如 A|B/C|D　·　不规则布局请直接在上方编辑",186,469,746).ForeColor=Color.SlateGray;
   status.SetBounds(18,505,906,37);status.TextAlign=ContentAlignment.MiddleLeft;Controls.Add(status);
-  Note("拖选多个格子可合并，拖动内边线可调比例。输入标签后按回车跳到下一格。",18,555,655,36);
-  var cancel=ActionButton("取消",684,557,100,()=>DialogResult=DialogResult.Cancel);CancelButton=cancel;
-  ActionButton("应用分格",794,557,129,Confirm,true);
+  Note("Enter 跳到下一格　·　Ctrl + Shift + Enter 应用并继续",18,555,565,36);
+  var cancel=ActionButton("取消",598,557,100,()=>DialogResult=DialogResult.Cancel);CancelButton=cancel;
+  ActionButton("应用分格   Ctrl + Enter",708,557,215,Confirm,true);
   SelectOnly(layout.Ordered().First());
  }
- void Confirm(){
+ protected override void Confirm(){
   if(quick.Text!=(layout.Compact()??""))ApplyText(quick.Text);
   layout.Validate();
   height.Value=Math.Max(height.Value,layout.Minimum());

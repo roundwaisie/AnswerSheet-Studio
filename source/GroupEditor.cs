@@ -1,10 +1,10 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using System.Web.Script.Serialization;
 
-sealed class GroupEditor:Form{
+sealed class GroupEditor:ApplyDialog{
  readonly GridSurface preview=new GridSurface();
  readonly ComboBox active=new ComboBox(),main=new ComboBox();
  readonly NumericUpDown ratio=new NumericUpDown(),height=new NumericUpDown();
@@ -24,9 +24,9 @@ sealed class GroupEditor:Form{
   b.FlatAppearance.BorderSize=0;
   b.Click+=(s,e)=>{try{click();}catch(Exception ex){MessageBox.Show(this,ex.Message,"并排模板");}};return b;
  }
- public GroupEditor(Row source,int focus=0){Icon=Theme.AppIcon;
+ public GroupEditor(Row source,int focus=0,int shown=0){Icon=Theme.AppIcon;
   var serializer=new JavaScriptSerializer();
-  value=serializer.Deserialize<Row>(serializer.Serialize(source));ids=value.No.Split('|');value.Panels=value.GetPanels();
+  value=serializer.Deserialize<Row>(serializer.Serialize(source));if(shown>0)value.Height=shown;ids=value.No.Split('|');value.Panels=value.GetPanels();
   Text="并排模板　·　"+string.Join("  /  ",ids);Font=new Font("Microsoft YaHei UI",9.5f);ForeColor=ink;BackColor=Color.White;
   ClientSize=new Size(922,593);FormBorderStyle=FormBorderStyle.FixedDialog;AutoScaleMode=AutoScaleMode.None;MaximizeBox=MinimizeBox=false;StartPosition=FormStartPosition.CenterParent;
   Caption("整组排版",18,8,117).Font=new Font(Font,FontStyle.Bold);
@@ -63,9 +63,9 @@ sealed class GroupEditor:Form{
    string name=item;bar.Controls.Add(ButtonFor(name,()=>{value.Panels[active.SelectedIndex]=CellLayout.Parse(GridEditor.Preset(name));Sync();}));
   }
   Place(notice,18,466,880,40);notice.ForeColor=accent;
-  Caption("快捷模板仅替换当前小问。取消可放弃本次编辑。",18,529,567);
-  var cancel=ButtonFor("取消",()=>DialogResult=DialogResult.Cancel);Place(cancel,657,527,104,36);CancelButton=cancel;
-  Place(ButtonFor("应用整组",Confirm,true),772,527,130,36);
+  Caption("Ctrl + Shift + Enter 应用整组并继续编辑下一行。",18,529,567);
+  var cancel=ButtonFor("取消",()=>DialogResult=DialogResult.Cancel);Place(cancel,579,527,104,36);CancelButton=cancel;
+  Place(ButtonFor("应用整组   Ctrl + Enter",Confirm,true),693,527,209,36);
   Sync();
  }
  void Choose(string name){
@@ -87,14 +87,15 @@ sealed class GroupEditor:Form{
   var row=new Row{No=ids[i],Height=Math.Max(10,value.Height*(pos.B-pos.T)/CellLayout.Unit)};
   row.SetLayout(value.Panels[i]);
   using(var editor=new GridEditor(row)){
-   if(editor.ShowDialog(this)!=DialogResult.OK)return;
+   if(((Desk)Owner).WithReader(editor,this)!=DialogResult.OK)return;
    value.Panels[i]=editor.Value.Copy();
    int needed=(int)Math.Ceiling((double)editor.Millimeters*CellLayout.Unit/(pos.B-pos.T));
    if(needed<=225&&editor.Millimeters!=row.Height)height.Value=needed;
+   if(editor.ContinueEditing&&i+1<ids.Length){active.SelectedIndex=i+1;BeginInvoke((Action)EditActive);}
    Sync();
   }
  }
- void Confirm(){
+ protected override void Confirm(){
   if(value.Required()>225)throw new Exception("分格所需高度超过 225 mm，请减少分格行数。");
   value.Height=Math.Max(value.Height,value.Required());value.UpdateSummary();DialogResult=DialogResult.OK;
  }

@@ -4,7 +4,7 @@ using System.Windows.Forms;
 using System.Linq;
 
 sealed class Tutorial:Form{
- readonly string[] tabs={"快速建卷","题号与小问","并排版式","单元格分格","高度与分页","预览与格式刷","保存与导出"};
+ readonly string[] tabs={"快速建卷","题号与小问","并排版式","单元格分格","高度与分页","预览与格式刷","保存与导出","对照排版"};
  readonly string[][] pages={
  new[]{"从题量开始","试一试　输入 4 6 3，得到 3 道大题、13 个小问。",
  "填写答卷标题|按需勾选卷头与密封线。勾选 A3 横向双栏用于 A3，取消后使用 A4 单栏。",
@@ -33,9 +33,13 @@ sealed class Tutorial:Form{
  new[]{"保存和打印","保存方案用于下次继续编辑，导出 Word 用于交付和打印。",
  "保存方案|点「保存方案」得到 JSON 文件。下次点「打开方案」读取。切换示例、新建答卷或关闭程序前，请先保存。",
  "导出 Word|检查题号和页数，点「导出 Word」保存 DOCX。表格和周期表可在 Word 或 WPS 里继续编辑。Word 修改不会自动同步回方案。",
- "核对打印设置|在打印预览核实纸张、页边距、分页和装订方向。A3 横向双面建议先用短边翻转试印一张。"}
+ "核对打印设置|在打印预览核实纸张、页边距、分页和装订方向。A3 横向双面建议先用短边翻转试印一张。"},
+ new[]{"对照试卷和答案","F4 打开或隐藏参考资料　·　Alt + 1 试卷　·　Alt + 2 答案",
+ "分别打开文件|切换试卷或答案，拖入 PDF 或图片。Ctrl 加滚轮缩放，Alt 加左右方向键翻页。保存方案会记录本地路径和位置，Word 不含参考资料。",
+ "边看边编辑|F2 打开分格时资料自动弹出，完成后停靠。点「锁定」保持悬浮，双击标题栏收起。Ctrl + Enter 应用，加 Shift 继续下一问。",
+ "查看实际高度|表格显示实排高度，悬停查看设置值。双击高度可修改基础值。拖动预览下边线会固定该行，其余弹性行同步更新。"}
  };
- readonly StudioButton[] nav=new StudioButton[7];
+ readonly StudioButton[] nav=new StudioButton[8];
  readonly Label headline=new Label(),tip=new Label(),progress=new Label();
  readonly Label[] titles=new Label[3],details=new Label[3];
  readonly StudioButton prev=new StudioButton(),next=new StudioButton();
@@ -45,13 +49,13 @@ sealed class Tutorial:Form{
   var l=new Label{Text=text,TextAlign=ContentAlignment.MiddleLeft,Font=new Font(Font.FontFamily,size,bold?FontStyle.Bold:FontStyle.Regular),ForeColor=ink};Place(l,x,y,w,h);return l;
  }
  public Tutorial(){Icon=Theme.AppIcon;
-  Text="答题卡工坊 2.0    ·    使用教程";Font=new Font("Microsoft YaHei UI",10);ClientSize=new Size(870,556);
+  Text="答题卡工坊 2.1    ·    使用教程";Font=new Font("Microsoft YaHei UI",10);ClientSize=new Size(870,556);
   StartPosition=FormStartPosition.CenterParent;FormBorderStyle=FormBorderStyle.FixedDialog;BackColor=Color.White;MaximizeBox=MinimizeBox=false;AutoScaleMode=AutoScaleMode.None;
   Line("使用教程",22,18,157,38,15,true,Theme.Navy);
   for(int i=0;i<tabs.Length;i++){
-   int index=i;var b=nav[i]=new StudioButton{Text=(i+1).ToString("00")+"    "+tabs[i]};b.Click+=(s,e)=>Go(index);Place(b,20,78+56*i,165,44);
+   int index=i;var b=nav[i]=new StudioButton{Text=(i+1).ToString("00")+"    "+tabs[i]};b.Click+=(s,e)=>Go(index);Place(b,20,74+51*i,165,44);
   }
-  Line("离线版   /   2.0",26,496,150,30,9,false,Theme.Muted);
+  Line("离线版   /   2.1",26,496,150,30,9,false,Theme.Muted);
   headline.Font=new Font(Font.FontFamily,16,FontStyle.Bold);headline.ForeColor=Theme.Navy;headline.TextAlign=ContentAlignment.MiddleLeft;Place(headline,225,19,600,43);
   tip.BackColor=Color.FromArgb(227,246,241);tip.ForeColor=Theme.Accent;tip.Padding=new Padding(13,0,5,0);tip.TextAlign=ContentAlignment.MiddleLeft;Place(tip,224,77,618,50);
   for(int i=0;i<3;i++){
